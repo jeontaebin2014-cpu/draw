@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>나만의 웹 그림판</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+        }
+        /* 메뉴 스타일 */
+        .controls {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .control-item {
+            margin: 0 10px;
+            display: inline-block;
+        }
+        /* 도화지 스타일 */
+        canvas { 
+            border: 3px solid #333; 
+            background: white; 
+            cursor: crosshair;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            /* 모바일에서 화면이 밀리는 현상 방지 */
+            touch-action: none; 
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🎨 마우스와 터치로 그리는 그림판</h2>
+
+    <div class="controls">
+        <div class="control-item">
+            <label for="colorPicker">색상: </label>
+            <input type="color" id="colorPicker" value="#000000">
+        </div>
+
+        <div class="control-item">
+            <label for="sizeSlider">굵기: </label>
+            <input type="range" id="sizeSlider" min="1" max="20" value="5">
+        </div>
+
+        <div class="control-item">
+            <button id="eraserBtn">지우개</button>
+        </div>
+    </div>
+
+    <canvas id="paintCanvas" width="600" height="500"></canvas>
+
+    <script>
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const colorPicker = document.getElementById('colorPicker');
+        const sizeSlider = document.getElementById('sizeSlider');
+        const eraserBtn = document.getElementById('eraserBtn');
+
+        let isDrawing = false;
+
+        // 기본 선 스타일 설정
+        ctx.lineWidth = sizeSlider.value;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = colorPicker.value;
+
+        // 기능 1: 색상 변경
+        colorPicker.addEventListener('input', (e) => {
+            ctx.strokeStyle = e.target.value;
+        });
+
+        // 기능 2: 굵기 변경
+        sizeSlider.addEventListener('input', (e) => {
+            ctx.lineWidth = e.target.value;
+        });
+
+        // 기능 3: 지우개 (도화지 색인 흰색으로 칠하기)
+        eraserBtn.addEventListener('click', () => {
+            ctx.strokeStyle = '#ffffff';
+        });
+
+        // 그리기 로직 함수들
+        function startDrawing(e) {
+            isDrawing = true;
+            draw(e);
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            // 마우스와 터치 이벤트 좌표 통합 처리
+            let x, y;
+            if (e.touches && e.touches.length > 0) {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else {
+                x = e.clientX;
+                y = e.clientY;
+            }
+            
+            // 캔버스 안의 정확한 좌표 구하기
+            const rect = canvas.getBoundingClientRect();
+            x = x - rect.left;
+            y = y - rect.top;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        // 컴퓨터 마우스 이벤트 이벤트 리스너
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+
+        // 스마트폰/태블릿 터치 이벤트 리스너
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+    </script>
+
+</body>
+</html>
